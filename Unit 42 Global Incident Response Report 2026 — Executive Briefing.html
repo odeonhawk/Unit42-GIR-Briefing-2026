@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 42 Global Incident Response Report 2026 — Executive Briefing</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#060911',
+            slatePanel: '#0D1322',
+            unitOrange: '#F04E23',
+            unitAmber: '#F59E0B',
+            unitCyan: '#06B6D4',
+            unitEmerald: '#10B981',
+          },
+          boxShadow: {
+            glowOrange: '0 0 32px -8px rgba(240, 78, 35, 0.4)',
+            glowCyan: '0 0 32px -8px rgba(6, 182, 212, 0.35)',
+            glowEmerald: '0 0 32px -8px rgba(16, 185, 129, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #060911;
+      color: #F1F5F9;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(240, 78, 35, 0.09) 0%, transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(6, 182, 212, 0.08) 0%, transparent 38%),
+        radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.05) 0%, transparent 42%),
+        linear-gradient(to right, rgba(255,255,255,0.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.022) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    .glass-card {
+      background: rgba(13, 19, 34, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card-hover {
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .glass-card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(240, 78, 35, 0.45);
+    }
+
+    /* Trend Tabs */
+    .trend-tab.active {
+      background: linear-gradient(135deg, rgba(240, 78, 35, 0.22), rgba(240, 78, 35, 0.07));
+      border-color: #F04E23;
+      color: #ffffff;
+      box-shadow: 0 0 22px -6px rgba(240, 78, 35, 0.45);
+    }
+
+    /* Filter Pills */
+    .filter-pill.active {
+      background-color: #06B6D4;
+      color: #060911;
+      border-color: #06B6D4;
+      font-weight: 700;
+    }
+
+    /* Mode Toggle */
+    .mode-btn.active {
+      background-color: rgba(240, 78, 35, 0.2);
+      border-color: #F04E23;
+      color: #fff;
+    }
+
+    /* Custom Playbook Checkbox */
+    .playbook-cb:checked + .cb-box {
+      background-color: #10B981;
+      border-color: #10B981;
+    }
+    .playbook-cb:checked + .cb-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.82); }
+    }
+    .pulse-dot {
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up {
+      animation: fadeUp 0.28s ease-out forwards;
+    }
+
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #060911 !important; color: #fff !important; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-unitOrange selection:text-white">
+
+  <!-- STICKY TOP NAVIGATION -->
+  <header class="sticky top-0 z-50 border-b border-white/10 bg-obsidian/88 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#overview" class="flex items-center gap-3 shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-unitOrange to-unitAmber flex items-center justify-center shadow-glowOrange">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-extrabold tracking-tight text-white">UNIT 42</span>
+            <span class="text-[10px] font-mono uppercase tracking-widest px-1.5 py-0.5 rounded bg-unitOrange/15 text-unitOrange border border-unitOrange/30">2026</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Global Incident Response Briefing</p>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-1">
+        <a href="#overview" class="px-3 py-2 text-xs font-medium text-slate-300 hover:text-white rounded-lg hover:bg-white/5 transition">Overview</a>
+        <a href="#proportions" class="px-3 py-2 text-xs font-medium text-slate-300 hover:text-white rounded-lg hover:bg-white/5 transition">Proportions</a>
+        <a href="#trends" class="px-3 py-2 text-xs font-medium text-slate-300 hover:text-white rounded-lg hover:bg-white/5 transition">4 Big Trends</a>
+        <a href="#telemetry" class="px-3 py-2 text-xs font-medium text-slate-300 hover:text-white rounded-lg hover:bg-white/5 transition">Velocity &amp; Surfaces</a>
+        <a href="#financial" class="px-3 py-2 text-xs font-medium text-slate-300 hover:text-white rounded-lg hover:bg-white/5 transition">Extortion &amp; Impact</a>
+        <a href="#playbook" class="ml-1 px-3 py-2 text-xs font-semibold text-unitEmerald hover:text-emerald-300 rounded-lg bg-unitEmerald/10 border border-unitEmerald/30 transition">CISO Playbook</a>
+      </nav>
+
+      <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition" aria-label="Toggle Menu">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-white/10 bg-obsidian/95 px-4 py-3 space-y-1">
+      <a href="#overview" class="block px-3 py-2 text-sm text-slate-200 rounded-lg hover:bg-white/5">Overview</a>
+      <a href="#proportions" class="block px-3 py-2 text-sm text-slate-200 rounded-lg hover:bg-white/5">Proportions at a Glance</a>
+      <a href="#trends" class="block px-3 py-2 text-sm text-slate-200 rounded-lg hover:bg-white/5">4 Big Trends</a>
+      <a href="#telemetry" class="block px-3 py-2 text-sm text-slate-200 rounded-lg hover:bg-white/5">Velocity &amp; Surfaces</a>
+      <a href="#financial" class="block px-3 py-2 text-sm text-slate-200 rounded-lg hover:bg-white/5">Extortion &amp; Impact</a>
+      <a href="#playbook" class="block px-3 py-2 text-sm font-semibold text-unitEmerald rounded-lg bg-unitEmerald/10">CISO Playbook</a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+
+    <!-- 1. HERO & ANIMATED KPI CALLOUT BAR -->
+    <section id="overview" class="pt-10 sm:pt-14 pb-12 scroll-mt-20">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-slate-300 mb-5">
+        <span class="w-2 h-2 rounded-full bg-unitOrange pulse-dot"></span>
+        750+ Major Cyber Incidents &bull; 50+ Countries &bull; Oct 2024 – Sep 2025
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08] max-w-5xl">
+        Unit 42 Global Incident Response Report 2026
+        <span class="block mt-1 bg-gradient-to-r from-unitOrange via-unitAmber to-unitCyan bg-clip-text text-transparent">
+          Executive Briefing
+        </span>
+      </h1>
+
+      <p class="mt-4 text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed">
+        Insights from 750+ major cyber incidents across 50+ countries (Oct 2024 – Sep 2025). Attack speed has quadrupled and identity dominates access—yet <strong class="text-white">preventable exposure enables over 90% of breaches.</strong>
+      </p>
+
+      <!-- 4 Animated KPI Cards -->
+      <div class="mt-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card glass-card-hover rounded-2xl p-5 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-unitOrange to-unitAmber"></div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-unitOrange">Velocity Shift</span>
+            <svg class="w-4 h-4 text-unitOrange" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <div class="text-4xl font-black text-white font-mono">
+            <span class="kpi-counter" data-target="4" data-suffix="×">0×</span>
+          </div>
+          <p class="text-sm font-bold text-slate-200 mt-1">Faster Exfiltration</p>
+          <p class="text-xs text-slate-400 mt-1.5">72 min fastest quartile in 2025 vs. 285 min in 2024.</p>
+        </div>
+
+        <div class="glass-card glass-card-hover rounded-2xl p-5 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-unitCyan to-sky-400"></div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-unitCyan">Primary Vector</span>
+            <svg class="w-4 h-4 text-unitCyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+          </div>
+          <div class="text-4xl font-black text-white font-mono">
+            ~<span class="kpi-counter" data-target="90" data-suffix="%">0%</span>
+          </div>
+          <p class="text-sm font-bold text-slate-200 mt-1">Identity Involvement</p>
+          <p class="text-xs text-slate-400 mt-1.5">Material role in investigations (89% affected surface).</p>
+        </div>
+
+        <div class="glass-card glass-card-hover rounded-2xl p-5 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-unitAmber to-unitOrange"></div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-unitAmber">Blast Radius</span>
+            <svg class="w-4 h-4 text-unitAmber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
+          </div>
+          <div class="text-4xl font-black text-white font-mono">
+            <span class="kpi-counter" data-target="87" data-suffix="%">0%</span>
+          </div>
+          <p class="text-sm font-bold text-slate-200 mt-1">Multi-Surface Intrusions</p>
+          <p class="text-xs text-slate-400 mt-1.5">Spanned 2+ surfaces; 67% hit 3+ and 43% hit 4+.</p>
+        </div>
+
+        <div class="glass-card glass-card-hover rounded-2xl p-5 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-unitEmerald to-teal-300"></div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-unitEmerald">Core Takeaway</span>
+            <svg class="w-4 h-4 text-unitEmerald" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          </div>
+          <div class="text-4xl font-black text-white font-mono">
+            &gt;<span class="kpi-counter" data-target="90" data-suffix="%">0%</span>
+          </div>
+          <p class="text-sm font-bold text-slate-200 mt-1">Preventable Gaps</p>
+          <p class="text-xs text-slate-400 mt-1.5">Misconfigurations &amp; coverage lapses enabled the breach.</p>
+        </div>
+      </div>
+
+      <!-- Quick-Stat Strip -->
+      <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="glass-card rounded-xl px-4 py-3 flex items-center gap-3 border-l-4 border-unitOrange">
+          <span class="text-xl font-black font-mono text-unitOrange">15 min</span>
+          <span class="text-xs text-slate-300">Time to start scanning for newly disclosed CVEs</span>
+        </div>
+        <div class="glass-card rounded-xl px-4 py-3 flex items-center gap-3 border-l-4 border-unitCyan">
+          <span class="text-xl font-black font-mono text-unitCyan">48%</span>
+          <span class="text-xs text-slate-300">Of investigations involved browser-based activity</span>
+        </div>
+        <div class="glass-card rounded-xl px-4 py-3 flex items-center gap-3 border-l-4 border-unitAmber">
+          <span class="text-xl font-black font-mono text-unitAmber">35%</span>
+          <span class="text-xs text-slate-300">Touched cloud or SaaS assets &amp; workflows</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PROPORTION AT A GLANCE — DOUGHNUT / PIE & RADIAL GAUGE CHARTS -->
+    <section id="proportions" class="pt-10 pb-14 scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-unitCyan">Part-to-Whole Visuals</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Proportion at a Glance</h2>
+        </div>
+        <p class="text-sm text-slate-400 max-w-md">Doughnut, radial gauge, and mini-ring charts highlighting the sharpest ratios in the 2026 report.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Chart A: Interactive Doughnut — Identity-Driven Initial Access -->
+        <div class="lg:col-span-6 glass-card rounded-2xl p-6 border border-white/10">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-white">Identity-Driven Initial Access</h3>
+              <p class="text-xs text-slate-400">Toggle between high-level split &amp; granular 65% breakdown</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button id="idOverviewBtn" class="mode-btn px-2.5 py-1 text-[11px] font-mono rounded-md border border-white/15 bg-white/5 text-slate-300 transition">65/35 Split</button>
+              <button id="idDetailBtn" class="mode-btn active px-2.5 py-1 text-[11px] font-mono rounded-md border border-white/15 bg-white/5 text-slate-300 transition">Breakdown</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-4">
+            <div class="sm:col-span-6 h-56 relative">
+              <canvas id="identityAccessDoughnut"></canvas>
+              <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-3xl font-black font-mono text-white">65%</span>
+                <span class="text-[10px] uppercase tracking-wider text-unitCyan font-mono">Identity-Driven</span>
+              </div>
+            </div>
+            <div class="sm:col-span-6 space-y-2.5 text-xs">
+              <div class="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">
+                <div class="flex justify-between font-semibold text-white">
+                  <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-unitOrange"></span>Social Engineering</span>
+                  <span class="font-mono">33%</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 pl-4">Phishing 22% + Other SE 11%</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">
+                <div class="flex justify-between font-semibold text-white">
+                  <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-unitAmber"></span>Cred Misuse &amp; Brute Force</span>
+                  <span class="font-mono">21%</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 pl-4">Compromised Creds 13% + Brute Force 8%</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">
+                <div class="flex justify-between font-semibold text-white">
+                  <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-unitCyan"></span>Policy &amp; Insider Risk</span>
+                  <span class="font-mono">11%</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5 pl-4">Insider 8% + IAM Misconfig 3%</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">
+                <div class="flex justify-between font-semibold text-slate-300">
+                  <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>Non-Identity / Vulns</span>
+                  <span class="font-mono">35%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Chart B, C, D -->
+        <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <!-- Chart B: Multi-Surface Intrusion Split -->
+          <div class="glass-card rounded-2xl p-5 border border-white/10 flex flex-col justify-between">
+            <div>
+              <h3 class="text-base font-bold text-white">Multi-Surface Split</h3>
+              <p class="text-[11px] text-slate-400">2+ attack surfaces vs. single surface</p>
+            </div>
+            <div class="h-40 relative my-2">
+              <canvas id="multiSurfaceRing"></canvas>
+              <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-3xl font-black font-mono text-unitAmber">87%</span>
+                <span class="text-[10px] font-mono text-slate-400 uppercase">2+ Surfaces</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-center text-[11px]">
+              <div class="py-1.5 px-2 rounded-lg bg-white/[0.04] text-slate-300"><strong class="text-white font-mono">67%</strong> hit 3+</div>
+              <div class="py-1.5 px-2 rounded-lg bg-white/[0.04] text-slate-300"><strong class="text-white font-mono">43%</strong> hit 4+</div>
+            </div>
+          </div>
+
+          <!-- Chart C: Shock-Value Ring — Cloud Permission Exposure -->
+          <div class="glass-card rounded-2xl p-5 border border-white/10 flex flex-col justify-between">
+            <div>
+              <h3 class="text-base font-bold text-white">Cloud Permissions</h3>
+              <p class="text-[11px] text-slate-400">680,000+ cloud identities analyzed</p>
+            </div>
+            <div class="h-40 relative my-2">
+              <canvas id="cloudPermRing"></canvas>
+              <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-3xl font-black font-mono text-unitOrange">99%</span>
+                <span class="text-[10px] font-mono text-slate-400 uppercase">Excessive</span>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-300 text-center bg-unitOrange/10 border border-unitOrange/25 rounded-lg py-1.5 px-2">
+              Only <strong class="text-white font-mono">1%</strong> right-sized; unused 60+ days.
+            </p>
+          </div>
+
+          <!-- Chart D: Side-by-Side Mini Doughnuts — Backup Resilience -->
+          <div class="sm:col-span-2 glass-card rounded-2xl p-5 border border-white/10">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-base font-bold text-white">Backup Resilience vs. Targeting</h3>
+                <p class="text-[11px] text-slate-400">Comparing recovery without paying against attacker backup disruption</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 items-center">
+              <div class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/10">
+                <div class="w-20 h-20 relative shrink-0">
+                  <canvas id="backupRestoredRing"></canvas>
+                  <div class="pointer-events-none absolute inset-0 flex items-center justify-center font-mono font-black text-sm text-unitEmerald">41%</div>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-white">Restored from Backup</div>
+                  <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Recovered systems without paying a ransom demand.</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/10">
+                <div class="w-20 h-20 relative shrink-0">
+                  <canvas id="backupImpactedRing"></canvas>
+                  <div class="pointer-events-none absolute inset-0 flex items-center justify-center font-mono font-black text-sm text-unitOrange">26%</div>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-white">Backups Impacted</div>
+                  <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">Extortion cases where attackers targeted backups.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. THE 4 BIG TRENDS SHAPING 2026 (Interactive Tabs) -->
+    <section id="trends" class="pt-10 pb-14 scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-unitOrange">Emerging Threats &amp; Trends</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">The 4 Big Trends Shaping 2026</h2>
+        </div>
+        <p class="text-sm text-slate-400 max-w-md">Switch tabs to inspect real-world cases, dedicated data charts, and countermeasures.</p>
+      </div>
+
+      <!-- Tab Buttons -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        <button data-tab="trend1" class="trend-tab active text-left p-4 rounded-xl border border-white/10 bg-slatePanel/75 hover:bg-slatePanel transition">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-unitOrange mb-1">Trend 01</div>
+          <div class="font-bold text-sm leading-snug">AI as a Force Multiplier</div>
+        </button>
+        <button data-tab="trend2" class="trend-tab text-left p-4 rounded-xl border border-white/10 bg-slatePanel/75 hover:bg-slatePanel transition">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-unitCyan mb-1">Trend 02</div>
+          <div class="font-bold text-sm leading-snug">Identity as the Perimeter</div>
+        </button>
+        <button data-tab="trend3" class="trend-tab text-left p-4 rounded-xl border border-white/10 bg-slatePanel/75 hover:bg-slatePanel transition">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-unitAmber mb-1">Trend 03</div>
+          <div class="font-bold text-sm leading-snug">Software Supply Chain &amp; SaaS</div>
+        </button>
+        <button data-tab="trend4" class="trend-tab text-left p-4 rounded-xl border border-white/10 bg-slatePanel/75 hover:bg-slatePanel transition">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-unitEmerald mb-1">Trend 04</div>
+          <div class="font-bold text-sm leading-snug">Nation-State Adaptation</div>
+        </button>
+      </div>
+
+      <!-- Tab Panels Container -->
+      <div class="glass-card rounded-2xl p-6 sm:p-8 border border-white/10">
+
+        <!-- TAB 1: AI -->
+        <div id="trend1" class="trend-panel fade-up grid grid-cols-1 lg:grid-cols-12 gap-7">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="inline-block px-2.5 py-1 text-xs font-mono font-bold rounded bg-unitOrange/20 text-unitOrange border border-unitOrange/30">TREND 01</span>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-white">AI Has Become a Force Multiplier</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Threat actors shifted from experimentation to routine operational use—reducing manual friction across reconnaissance, scripting, phishing, and extortion negotiations.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                <div class="text-2xl font-black font-mono text-unitOrange">15 min</div>
+                <p class="text-xs text-slate-300 mt-1">Scanning begins after CVE disclosure.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                <div class="text-2xl font-black font-mono text-unitAmber">25 min</div>
+                <p class="text-xs text-slate-300 mt-1">AI-assisted attack simulation to exfiltration.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                <div class="text-2xl font-black font-mono text-unitCyan">LOTAIL</div>
+                <p class="text-xs text-slate-300 mt-1">“Living off the AI Land” (abusing enterprise AI).</p>
+              </div>
+            </div>
+            <div class="p-4 rounded-xl bg-unitOrange/10 border border-unitOrange/30 text-sm text-slate-200">
+              <strong class="text-unitOrange">Key Threats:</strong> Ransomware Automation (machine-like deployment scripts), AI Negotiator (consistent, parallel extortion threads), and Insider AI misuse (generating DoS scripts &amp; troubleshooting in real time).
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            <div class="p-5 rounded-xl bg-slatePanel border border-white/10">
+              <div class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Case Highlight: Vibe Extortion</div>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                An unsophisticated actor exfiltrated data and used an LLM to script a polished extortion demand—reading it word-for-word from bed on video while intoxicated. AI supplied coherence to make a low-skill threat dangerous.
+              </p>
+            </div>
+            <div class="p-5 rounded-xl bg-unitEmerald/10 border border-unitEmerald/30">
+              <div class="text-xs font-mono uppercase tracking-wider text-unitEmerald font-bold mb-2">Countermeasures</div>
+              <ul class="space-y-1.5 text-sm text-slate-200">
+                <li class="flex gap-2"><span class="text-unitEmerald">&#10003;</span> Automate external patching for critical CVEs.</li>
+                <li class="flex gap-2"><span class="text-unitEmerald">&#10003;</span> Deploy autonomous AI-driven containment.</li>
+                <li class="flex gap-2"><span class="text-unitEmerald">&#10003;</span> Enforce prompt visibility &amp; model telemetry monitoring.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: IDENTITY -->
+        <div id="trend2" class="trend-panel hidden fade-up grid grid-cols-1 lg:grid-cols-12 gap-7">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="inline-block px-2.5 py-1 text-xs font-mono font-bold rounded bg-unitCyan/20 text-unitCyan border border-unitCyan/30">TREND 02</span>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-white">Identity Is the New Perimeter</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              With nearly <strong>90%</strong> of investigations involving identity weaknesses, the expanding attack surface is driven by three structural pressures:
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                <div class="text-sm font-bold text-unitCyan mb-1">Machine &amp; AI Identities</div>
+                <p class="text-xs text-slate-300">Service accounts, API keys, and AI agents outnumber humans and often carry long-lived credentials.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                <div class="text-sm font-bold text-unitAmber mb-1">Shadow Identities</div>
+                <p class="text-xs text-slate-300">Unsanctioned developer accounts and connectors bypass onboarding, review, and SOC logging.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                <div class="text-sm font-bold text-unitOrange mb-1">Identity Silos</div>
+                <p class="text-xs text-slate-300">Fragmentation across AD, Okta, and cloud IAM breaks end-to-end attack path visibility.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            <div class="p-5 rounded-xl bg-slatePanel border border-white/10">
+              <div class="text-xs font-mono uppercase tracking-wider text-unitOrange font-bold mb-1">Token &amp; OAuth Misuse</div>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Stolen session tokens and illicit OAuth grants let attackers bypass interactive MFA, persist quietly, and move laterally with valid authenticated access.
+              </p>
+            </div>
+            <div class="p-5 rounded-xl bg-unitEmerald/10 border border-unitEmerald/30">
+              <div class="text-xs font-mono uppercase tracking-wider text-unitEmerald font-bold mb-2">Countermeasures</div>
+              <ul class="space-y-1.5 text-sm text-slate-200">
+                <li class="flex gap-2"><span class="text-unitEmerald">&#10003;</span> Deploy phishing-resistant MFA (FIDO2 / WebAuthn passkeys).</li>
+                <li class="flex gap-2"><span class="text-unitEmerald">&#10003;</span> Inventory &amp; rotate machine accounts every 90 days.</li>
+                <li class="flex gap-2"><span class="text-unitEmerald">&#10003;</span> Eliminate standing admin rights with JIT elevation.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SUPPLY CHAIN & SAAS -->
+        <div id="trend3" class="trend-panel hidden fade-up grid grid-cols-1 lg:grid-cols-12 gap-7">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="inline-block px-2.5 py-1 text-xs font-mono font-bold rounded bg-unitAmber/20 text-unitAmber border border-unitAmber/30">TREND 03</span>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-white">Software Supply Chain &amp; SaaS Risk</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Attackers exploit trusted connectivity—SaaS OAuth apps, vendor RMM tools, and indirect open-source libraries—triggering one-to-many downstream disruption.
+            </p>
+            <div class="p-4 rounded-xl bg-slatePanel border border-white/10">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono uppercase tracking-wider text-unitCyan">SaaS App Data Relevant in IR Cases (2022–2025)</span>
+                <span class="text-[11px] font-mono text-unitEmerald font-bold">~4× Growth</span>
+              </div>
+              <div class="h-48">
+                <canvas id="saasGrowthChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                <div class="text-3xl font-black font-mono text-unitAmber">&gt;60%</div>
+                <p class="text-xs text-slate-300 mt-1">Cloud-native vulns in transitive libraries.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                <div class="text-3xl font-black font-mono text-unitCyan">39%</div>
+                <p class="text-xs text-slate-300 mt-1">C2 techniques using RMM tools (T1219).</p>
+              </div>
+            </div>
+            <div class="p-5 rounded-xl bg-slatePanel border border-white/10">
+              <div class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5">Case Highlight: Salesloft/Drift OAuth</div>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Valid OAuth tokens granted attackers access to downstream Salesforce environments. Review uncovered <strong>~100 additional third-party integrations</strong>—many dormant or tied to former employees.
+              </p>
+            </div>
+            <div class="p-5 rounded-xl bg-unitEmerald/10 border border-unitEmerald/30">
+              <div class="text-xs font-mono uppercase tracking-wider text-unitEmerald font-bold mb-2">Countermeasures</div>
+              <ul class="space-y-1.5 text-sm text-slate-200">
+                <li class="flex gap-2"><span class="text-unitEmerald">&#10003;</span> Map SaaS ownership &amp; purge dormant OAuth apps.</li>
+                <li class="flex gap-2"><span class="text-unitEmerald">&#10003;</span> Predefine “break-glass” token revocation plans.</li>
+                <li class="flex gap-2"><span class="text-unitEmerald">&#10003;</span> Enforce SCA, version pinning &amp; build provenance.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: NATION-STATE -->
+        <div id="trend4" class="trend-panel hidden fade-up grid grid-cols-1 lg:grid-cols-12 gap-7">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="inline-block px-2.5 py-1 text-xs font-mono font-bold rounded bg-unitEmerald/20 text-unitEmerald border border-unitEmerald/30">TREND 04</span>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-white">Nation-State Adaptation &amp; Stealth</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                <div class="text-xs font-mono font-bold text-unitOrange uppercase mb-1">China</div>
+                <div class="text-sm font-bold text-white">Phantom Taurus &amp; BRICKSTORM</div>
+                <p class="text-xs text-slate-300 mt-1">Deep compromise of edge devices, databases, and virtualization platforms (CL-STA-0242).</p>
+              </div>
+              <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                <div class="text-xs font-mono font-bold text-unitCyan uppercase mb-1">North Korea</div>
+                <div class="text-sm font-bold text-white">Wagemole &amp; Contagious Interview</div>
+                <p class="text-xs text-slate-300 mt-1">Deepfake personas for remote IT hiring (20+ orgs) &amp; fake coding challenges (10+ orgs).</p>
+              </div>
+              <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                <div class="text-xs font-mono font-bold text-unitAmber uppercase mb-1">Iran</div>
+                <div class="text-sm font-bold text-white">Screening &amp; Curious Serpens</div>
+                <p class="text-xs text-slate-300 mt-1">Fake aerospace/defense job portals delivering malware via signed binaries &amp; résumés.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+                <div class="text-xs font-mono font-bold text-rose-400 uppercase mb-1">Russia (AI-Enabled)</div>
+                <div class="text-sm font-bold text-white">LAMEHUG (APT28 / Fighting Ursa)</div>
+                <p class="text-xs text-slate-300 mt-1">Malware using an LLM via API to dynamically generate C2 instructions.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+            <div class="p-5 rounded-xl bg-slatePanel border border-white/10">
+              <div class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Strategic Shift</div>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Nation-state actors are prioritizing identity and credibility-driven entry (“Weaponized HR”) and durable virtualization footholds that are significantly harder for defenders to validate.
+              </p>
+            </div>
+            <div class="p-5 rounded-xl bg-unitEmerald/10 border border-unitEmerald/30">
+              <div class="text-xs font-mono uppercase tracking-wider text-unitEmerald font-bold mb-2">Countermeasures</div>
+              <ul class="space-y-1.5 text-sm text-slate-200">
+                <li class="flex gap-2"><span class="text-unitEmerald">&#10003;</span> Tighten contractor onboarding &amp; deepfake verification.</li>
+                <li class="flex gap-2"><span class="text-unitEmerald">&#10003;</span> Monitor virtualization platforms &amp; web-facing edges.</li>
+                <li class="flex gap-2"><span class="text-unitEmerald">&#10003;</span> Audit signed binaries &amp; encrypted remote management.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. VELOCITY & ATTACK SURFACE TELEMETRY -->
+    <section id="telemetry" class="pt-10 pb-14 scroll-mt-20">
+      <div class="mb-7">
+        <span class="text-xs font-mono uppercase tracking-widest text-unitAmber">Speed &amp; Rankings</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Velocity &amp; Attack Surface Telemetry</h2>
+      </div>
+
+      <!-- Time-to-Exfiltration Race Bar -->
+      <div class="glass-card rounded-2xl p-6 border border-white/10 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h3 class="text-lg font-bold text-white">Time-to-Exfiltration Race Bar</h3>
+            <p class="text-xs text-slate-400">Shrinking window between initial compromise and confirmed data theft</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs font-mono">
+            <span class="px-2.5 py-1 rounded bg-unitOrange/15 text-unitOrange border border-unitOrange/30">22% &lt; 1 Hour (↑ from 19%)</span>
+            <span class="px-2.5 py-1 rounded bg-unitCyan/15 text-unitCyan border border-unitCyan/30">Median: 2 Days</span>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-medium text-slate-300">2024 Fastest Quartile (25%)</span>
+              <span class="font-mono font-bold text-slate-300">285 min (4 hr 45 min)</span>
+            </div>
+            <div class="w-full h-5 bg-white/5 rounded-full overflow-hidden p-0.5 border border-white/10">
+              <div class="h-full rounded-full bg-slate-500/80 transition-all duration-700" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-semibold text-white">2025 Fastest Quartile (25%) — <span class="text-unitOrange">4× Faster</span></span>
+              <span class="font-mono font-bold text-unitOrange">72 min (1 hr 12 min)</span>
+            </div>
+            <div class="w-full h-5 bg-white/5 rounded-full overflow-hidden p-0.5 border border-white/10">
+              <div class="h-full rounded-full bg-gradient-to-r from-unitOrange to-unitAmber transition-all duration-700" style="width: 25.3%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="font-semibold text-unitCyan">Unit 42 AI-Assisted Attack Simulation</span>
+              <span class="font-mono font-bold text-unitCyan">25 min</span>
+            </div>
+            <div class="w-full h-5 bg-white/5 rounded-full overflow-hidden p-0.5 border border-white/10">
+              <div class="h-full rounded-full bg-gradient-to-r from-unitCyan to-unitEmerald transition-all duration-700" style="width: 8.8%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Horizontal Bar Chart: Affected Attack Surfaces + Regional/Industry Filterable Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 glass-card rounded-2xl p-6 border border-white/10">
+          <h3 class="text-lg font-bold text-white">Affected Attack Surfaces</h3>
+          <p class="text-xs text-slate-400 mb-4">Overlapping data (% of incidents; cases often span multiple layers)</p>
+          <div class="h-72">
+            <canvas id="attackSurfaceChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 glass-card rounded-2xl p-6 border border-white/10 flex flex-col">
+          <div class="mb-3">
+            <h3 class="text-lg font-bold text-white">Regional &amp; Industry Incident Mix</h3>
+            <p class="text-xs text-slate-400">Select a geography or industry vertical to inspect exact case shares</p>
+          </div>
+          <!-- Region Pills -->
+          <div class="flex flex-wrap gap-1.5 mb-2">
+            <button data-seg="na" class="filter-pill active px-2.5 py-1 text-[11px] rounded-md border border-white/15 bg-white/5 text-slate-200 transition">North America</button>
+            <button data-seg="emea" class="filter-pill px-2.5 py-1 text-[11px] rounded-md border border-white/15 bg-white/5 text-slate-200 transition">EMEA</button>
+            <button data-seg="apac" class="filter-pill px-2.5 py-1 text-[11px] rounded-md border border-white/15 bg-white/5 text-slate-200 transition">APAC</button>
+          </div>
+          <!-- Industry Pills -->
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            <button data-seg="tech" class="filter-pill px-2.5 py-1 text-[11px] rounded-md border border-white/15 bg-white/5 text-slate-200 transition">High Tech</button>
+            <button data-seg="mfg" class="filter-pill px-2.5 py-1 text-[11px] rounded-md border border-white/15 bg-white/5 text-slate-200 transition">Manufacturing</button>
+            <button data-seg="retail" class="filter-pill px-2.5 py-1 text-[11px] rounded-md border border-white/15 bg-white/5 text-slate-200 transition">Retail</button>
+            <button data-seg="fin" class="filter-pill px-2.5 py-1 text-[11px] rounded-md border border-white/15 bg-white/5 text-slate-200 transition">Financial</button>
+            <button data-seg="health" class="filter-pill px-2.5 py-1 text-[11px] rounded-md border border-white/15 bg-white/5 text-slate-200 transition">Healthcare</button>
+            <button data-seg="gov" class="filter-pill px-2.5 py-1 text-[11px] rounded-md border border-white/15 bg-white/5 text-slate-200 transition">State &amp; Local Gov</button>
+            <button data-seg="legal" class="filter-pill px-2.5 py-1 text-[11px] rounded-md border border-white/15 bg-white/5 text-slate-200 transition">Legal</button>
+          </div>
+          <div class="h-56 mt-auto">
+            <canvas id="segmentBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. EXTORTION & FINANCIAL IMPACT (2021–2025) -->
+    <section id="financial" class="pt-10 pb-14 scroll-mt-20">
+      <div class="mb-7">
+        <span class="text-xs font-mono uppercase tracking-widest text-unitOrange">Economics &amp; Disruption</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Extortion &amp; Financial Impact</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Grouped/Stacked Column Chart: Extortion Tactics Shift -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-6 border border-white/10">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-white">Extortion Tactics Shift (2021–2025)</h3>
+              <p class="text-xs text-slate-400">Extortion has decoupled from encryption; data theft stays durable</p>
+            </div>
+            <span class="px-2.5 py-1 rounded text-[11px] font-mono bg-unitOrange/15 text-unitOrange border border-unitOrange/30">Encryption ↓ 78%</span>
+          </div>
+          <div class="h-72">
+            <canvas id="extortionChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Side-by-Side Comparison Bar Chart: Ransom Economics -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-6 border border-white/10 flex flex-col justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-white">Ransom Economics (2024 vs. 2025)</h3>
+            <p class="text-xs text-slate-400 mb-4">Median Initial Demand vs. Median Final Payment</p>
+            <div class="h-56">
+              <canvas id="ransomEconomicsChart"></canvas>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-white/10">
+            <div class="p-3 rounded-xl bg-unitEmerald/10 border border-unitEmerald/30 text-center">
+              <div class="text-2xl font-black font-mono text-unitEmerald">61%</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">Median negotiation reduction (↑ from 53%)</div>
+            </div>
+            <div class="p-3 rounded-xl bg-unitCyan/10 border border-unitCyan/30 text-center">
+              <div class="text-2xl font-black font-mono text-unitCyan">68%</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">Promise fulfillment rate by threat actors</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. INTERACTIVE CISO ACTION PLAYBOOK -->
+    <section id="playbook" class="pt-10 pb-10 scroll-mt-20">
+      <div class="glass-card rounded-2xl p-6 sm:p-8 border border-unitEmerald/35 shadow-glowEmerald">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-unitEmerald">Recommendations for Defenders</span>
+            <h2 class="text-3xl font-extrabold text-white mt-1">Interactive CISO Action Playbook</h2>
+            <p class="text-sm text-slate-300 mt-1">Check off initiatives across Unit 42’s 5 pillars to track live readiness.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="min-w-[200px] p-3.5 rounded-xl bg-obsidian/80 border border-white/10">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-mono uppercase text-slate-400">Readiness</span>
+                <span id="readinessLabel" class="font-mono font-bold text-unitEmerald">0% (0/10)</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+                <div id="readinessBar" class="h-full bg-gradient-to-r from-unitEmerald to-unitCyan rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+            <button id="resetPlaybookBtn" class="no-print px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 transition">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="playbookGrid">
+          <!-- Pillar 1 -->
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
+            <div class="text-xs font-mono uppercase tracking-wider text-unitOrange font-bold">1. SOC &amp; AI Speed</div>
+            <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-200">
+              <input type="checkbox" class="playbook-cb hidden" />
+              <span class="cb-box mt-0.5 w-4 h-4 rounded border border-slate-500 flex items-center justify-center shrink-0 transition">
+                <svg class="w-3 h-3 text-obsidian opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+              <span>Unify telemetry across endpoints, cloud, SaaS &amp; identity</span>
+            </label>
+            <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-200">
+              <input type="checkbox" class="playbook-cb hidden" />
+              <span class="cb-box mt-0.5 w-4 h-4 rounded border border-slate-500 flex items-center justify-center shrink-0 transition">
+                <svg class="w-3 h-3 text-obsidian opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+              <span>Automate containment with agentic AI &amp; keep an IR retainer</span>
+            </label>
+          </div>
+
+          <!-- Pillar 2 -->
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
+            <div class="text-xs font-mono uppercase tracking-wider text-unitCyan font-bold">2. Zero Trust</div>
+            <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-200">
+              <input type="checkbox" class="playbook-cb hidden" />
+              <span class="cb-box mt-0.5 w-4 h-4 rounded border border-slate-500 flex items-center justify-center shrink-0 transition">
+                <svg class="w-3 h-3 text-obsidian opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+              <span>Continuously verify users, devices &amp; active sessions</span>
+            </label>
+            <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-200">
+              <input type="checkbox" class="playbook-cb hidden" />
+              <span class="cb-box mt-0.5 w-4 h-4 rounded border border-slate-500 flex items-center justify-center shrink-0 transition">
+                <svg class="w-3 h-3 text-obsidian opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+              <span>Enforce least privilege &amp; inspect east-west internal traffic</span>
+            </label>
+          </div>
+
+          <!-- Pillar 3 -->
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
+            <div class="text-xs font-mono uppercase tracking-wider text-unitAmber font-bold">3. Identity &amp; IAM</div>
+            <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-200">
+              <input type="checkbox" class="playbook-cb hidden" />
+              <span class="cb-box mt-0.5 w-4 h-4 rounded border border-slate-500 flex items-center justify-center shrink-0 transition">
+                <svg class="w-3 h-3 text-obsidian opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+              <span>Deploy FIDO2/WebAuthn MFA &amp; eliminate standing admin rights</span>
+            </label>
+            <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-200">
+              <input type="checkbox" class="playbook-cb hidden" />
+              <span class="cb-box mt-0.5 w-4 h-4 rounded border border-slate-500 flex items-center justify-center shrink-0 transition">
+                <svg class="w-3 h-3 text-obsidian opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+              <span>Inventory &amp; rotate machine/service accounts every 90 days</span>
+            </label>
+          </div>
+
+          <!-- Pillar 4 -->
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
+            <div class="text-xs font-mono uppercase tracking-wider text-unitEmerald font-bold">4. Code-to-Cloud Supply Chain</div>
+            <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-200">
+              <input type="checkbox" class="playbook-cb hidden" />
+              <span class="cb-box mt-0.5 w-4 h-4 rounded border border-slate-500 flex items-center justify-center shrink-0 transition">
+                <svg class="w-3 h-3 text-obsidian opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+              <span>Audit OAuth integrations &amp; maintain break-glass revocation</span>
+            </label>
+            <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-200">
+              <input type="checkbox" class="playbook-cb hidden" />
+              <span class="cb-box mt-0.5 w-4 h-4 rounded border border-slate-500 flex items-center justify-center shrink-0 transition">
+                <svg class="w-3 h-3 text-obsidian opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+              <span>Harden CI/CD pipelines with SCA &amp; dependency provenance</span>
+            </label>
+          </div>
+
+          <!-- Pillar 5 -->
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5 md:col-span-2 lg:col-span-2">
+            <div class="text-xs font-mono uppercase tracking-wider text-sky-400 font-bold">5. Browser &amp; Attack Surface</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-200">
+                <input type="checkbox" class="playbook-cb hidden" />
+                <span class="cb-box mt-0.5 w-4 h-4 rounded border border-slate-500 flex items-center justify-center shrink-0 transition">
+                  <svg class="w-3 h-3 text-obsidian opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <span>Prioritize active external exposure management (CISA KEVs)</span>
+              </label>
+              <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-200">
+                <input type="checkbox" class="playbook-cb hidden" />
+                <span class="cb-box mt-0.5 w-4 h-4 rounded border border-slate-500 flex items-center justify-center shrink-0 transition">
+                  <svg class="w-3 h-3 text-obsidian opacity-0 scale-75 transition" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <span>Deploy an enterprise secure browser for BYOD &amp; shadow AI</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <p class="mt-5 text-[11px] text-slate-400 flex items-center justify-between flex-wrap gap-2">
+          <span>Tip: Use your browser’s <strong>Print / Save as PDF</strong> (Ctrl+P / ⌘+P) to export this executive briefing snapshot.</span>
+          <span class="font-mono text-slate-500">Data: Unit 42 2026 Report</span>
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-white/10 py-7 text-center text-xs text-slate-400">
+    <p>Source: <strong class="text-slate-200">Palo Alto Networks Unit 42 — Global Incident Response Report 2026</strong> (750+ IR engagements, 50+ countries, Oct 2024 – Sep 2025).</p>
+  </footer>
+
+  <!-- SCRIPTS: CHARTS & INTERACTIVITY -->
+  <script>
+    // Mobile Menu
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+    // Animated KPI Counters
+    document.querySelectorAll('.kpi-counter').forEach(el => {
+      const target = parseInt(el.dataset.target, 10);
+      const suffix = el.dataset.suffix || '';
+      const duration = 1000;
+      const start = performance.now();
+      function tick(now) {
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(eased * target) + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+
+    // Global Chart.js Defaults
+    Chart.defaults.color = '#94A3B8';
+    Chart.defaults.font.family = 'Inter, sans-serif';
+    Chart.defaults.borderColor = 'rgba(255,255,255,0.08)';
+    Chart.defaults.plugins.tooltip.backgroundColor = '#0D1322';
+    Chart.defaults.plugins.tooltip.borderColor = 'rgba(255,255,255,0.15)';
+    Chart.defaults.plugins.tooltip.borderWidth = 1;
+    Chart.defaults.plugins.tooltip.padding = 10;
+
+    // CHART A: Interactive Identity-Driven Initial Access Doughnut
+    const idCtx = document.getElementById('identityAccessDoughnut');
+    const idDetailData = {
+      labels: ['Social Engineering (Phishing 22% + Other 11%)', 'Credential Misuse & Brute Force (13% + 8%)', 'Policy & Insider Risk (8% + 3%)', 'Non-Identity / Software Vulns'],
+      datasets: [{
+        data: [33, 21, 11, 35],
+        backgroundColor: ['#F04E23', '#F59E0B', '#06B6D4', '#334155'],
+        borderColor: '#0D1322',
+        borderWidth: 3,
+        hoverOffset: 6
+      }]
+    };
+    const idSplitData = {
+      labels: ['Identity-Driven Initial Access', 'Non-Identity / Software Vulns'],
+      datasets: [{
+        data: [65, 35],
+        backgroundColor: ['#06B6D4', '#334155'],
+        borderColor: '#0D1322',
+        borderWidth: 3,
+        hoverOffset: 6
+      }]
+    };
+    const idChart = new Chart(idCtx, {
+      type: 'doughnut',
+      data: idDetailData,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '72%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw}%` }
+          }
+        }
+      }
+    });
+    const idOverviewBtn = document.getElementById('idOverviewBtn');
+    const idDetailBtn = document.getElementById('idDetailBtn');
+    idOverviewBtn.addEventListener('click', () => {
+      idOverviewBtn.classList.add('active');
+      idDetailBtn.classList.remove('active');
+      idChart.data = idSplitData;
+      idChart.update();
+    });
+    idDetailBtn.addEventListener('click', () => {
+      idDetailBtn.classList.add('active');
+      idOverviewBtn.classList.remove('active');
+      idChart.data = idDetailData;
+      idChart.update();
+    });
+
+    // CHART B: Multi-Surface Intrusion Ring (87% vs 13%)
+    new Chart(document.getElementById('multiSurfaceRing'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Multi-Surface (2+)', 'Single Surface'],
+        datasets: [{
+          data: [87, 13],
+          backgroundColor: ['#F59E0B', 'rgba(255,255,255,0.08)'],
+          borderWidth: 0,
+          hoverOffset: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '76%',
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.label}: ${c.raw}%` } } }
+      }
+    });
+
+    // CHART C: Cloud Permission Exposure Ring (99% vs 1%)
+    new Chart(document.getElementById('cloudPermRing'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Excessive Permissions', 'Right-Sized'],
+        datasets: [{
+          data: [99, 1],
+          backgroundColor: ['#F04E23', '#10B981'],
+          borderWidth: 0,
+          hoverOffset: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '76%',
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.label}: ${c.raw}%` } } }
+      }
+    });
+
+    // CHART D: Side-by-Side Mini Doughnuts — Backup Resilience
+    function makeMiniRing(id, val, color) {
+      new Chart(document.getElementById(id), {
+        type: 'doughnut',
+        data: {
+          datasets: [{
+            data: [val, 100 - val],
+            backgroundColor: [color, 'rgba(255,255,255,0.08)'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '74%',
+          plugins: { legend: { display: false }, tooltip: { enabled: false } }
+        }
+      });
+    }
+    makeMiniRing('backupRestoredRing', 41, '#10B981');
+    makeMiniRing('backupImpactedRing', 26, '#F04E23');
+
+    // 4 BIG TRENDS TABS
+    document.querySelectorAll('.trend-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.trend-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.trend-panel').forEach(p => p.classList.add('hidden'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab).classList.remove('hidden');
+      });
+    });
+
+    // TREND 3 CHART: SaaS Application Data Growth (2022–2025)
+    new Chart(document.getElementById('saasGrowthChart'), {
+      type: 'bar',
+      data: {
+        labels: ['2022', '2023', '2024', '2025'],
+        datasets: [{
+          label: '% of IR Cases with SaaS Data Relevant',
+          data: [6, 12, 18, 23],
+          backgroundColor: ['rgba(6,182,212,0.45)', 'rgba(6,182,212,0.65)', 'rgba(245,158,11,0.8)', '#F04E23'],
+          borderRadius: 6,
+          barPercentage: 0.55
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, max: 28, ticks: { callback: v => v + '%' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+
+    // AFFECTED ATTACK SURFACES (Horizontal Bar Chart)
+    new Chart(document.getElementById('attackSurfaceChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Identity', 'Endpoints', 'Network', 'Human', 'Email', 'Apps', 'Cloud', 'SecOps', 'Database'],
+        datasets: [{
+          label: '% of Incidents',
+          data: [89, 61, 50, 45, 27, 26, 20, 10, 1],
+          backgroundColor: ['#F04E23', '#06B6D4', '#06B6D4', '#F59E0B', '#64748B', '#64748B', '#10B981', '#475569', '#334155'],
+          borderRadius: 5
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+
+    // INTERACTIVE REGIONAL & INDUSTRY HORIZONTAL BAR CHART
+    const segmentData = {
+      na:     { labels: ['Network Intrusion', 'BEC', 'Ransomware', 'Web App'], values: [34, 16, 10, 8], color: '#F04E23' },
+      emea:   { labels: ['Network Intrusion', 'Other IR', 'Exposure', 'Ransomware'], values: [47, 15, 9, 7], color: '#06B6D4' },
+      apac:   { labels: ['Network Intrusion', 'Ransomware', 'Other IR', 'Exposure', 'Web App'], values: [36, 16, 16, 13, 11], color: '#F59E0B' },
+      tech:   { labels: ['Network Intrusion', 'Web App', 'Exposure', 'Insider'], values: [29, 14, 12, 11], color: '#06B6D4' },
+      mfg:    { labels: ['Network Intrusion', 'Ransomware', 'BEC'], values: [38, 16, 13], color: '#F04E23' },
+      retail: { labels: ['Network Intrusion', 'Ransomware', 'Exposure', 'Extortion (No Enc.)'], values: [29, 17, 14, 10], color: '#F59E0B' },
+      fin:    { labels: ['Network Intrusion', 'BEC', 'Other IR', 'Exposure', 'Ransomware'], values: [40, 12, 12, 10, 9], color: '#10B981' },
+      health: { labels: ['Network Intrusion', 'Ransomware', 'BEC'], values: [36, 18, 18], color: '#F04E23' },
+      gov:    { labels: ['Network Intrusion', 'Web App', 'Exposure', 'BEC', 'Ransomware'], values: [49, 11, 11, 6, 6], color: '#06B6D4' },
+      legal:  { labels: ['Network Intrusion', 'BEC', 'Other IR', 'Exposure'], values: [34, 24, 11, 8], color: '#F59E0B' },
+    };
+
+    const segChart = new Chart(document.getElementById('segmentBarChart'), {
+      type: 'bar',
+      data: {
+        labels: segmentData.na.labels,
+        datasets: [{
+          label: '% of Investigations',
+          data: segmentData.na.values,
+          backgroundColor: segmentData.na.color,
+          borderRadius: 6,
+          barPercentage: 0.62
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { beginAtZero: true, max: 55, ticks: { callback: v => v + '%' } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+
+    document.querySelectorAll('.filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const d = segmentData[btn.dataset.seg];
+        segChart.data.labels = d.labels;
+        segChart.data.datasets[0].data = d.values;
+        segChart.data.datasets[0].backgroundColor = d.color;
+        segChart.update();
+      });
+    });
+
+    // EXTORTION TACTICS SHIFT (2021–2025)
+    new Chart(document.getElementById('extortionChart'), {
+      type: 'bar',
+      data: {
+        labels: ['2021', '2022', '2023', '2024', '2025'],
+        datasets: [
+          {
+            label: 'Encryption',
+            data: [96, 90, 89, 92, 78],
+            backgroundColor: '#F04E23',
+            borderRadius: 4
+          },
+          {
+            label: 'Data Theft',
+            data: [53, 59, 53, 60, 57],
+            backgroundColor: '#06B6D4',
+            borderRadius: 4
+          },
+          {
+            label: 'Harassment',
+            data: [5, 9, 8, 13, 10],
+            backgroundColor: '#F59E0B',
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } }
+        },
+        scales: {
+          y: { beginAtZero: true, max: 105, ticks: { callback: v => v + '%' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+
+    // RANSOM ECONOMICS (2024 vs 2025 Side-by-Side)
+    new Chart(document.getElementById('ransomEconomicsChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Median Initial Demand', 'Median Final Payment'],
+        datasets: [
+          {
+            label: '2024',
+            data: [1250, 267.5],
+            backgroundColor: 'rgba(148, 163, 184, 0.5)',
+            borderRadius: 6
+          },
+          {
+            label: '2025',
+            data: [1500, 500],
+            backgroundColor: ['#F04E23', '#06B6D4'],
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } },
+          tooltip: {
+            callbacks: {
+              label: ctx => ` ${ctx.dataset.label}: $${ctx.raw >= 1000 ? (ctx.raw / 1000).toFixed(2) + 'M' : ctx.raw + 'K'}`
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { callback: v => v >= 1000 ? '$' + (v / 1000).toFixed(1) + 'M' : '$' + v + 'K' }
+          },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+
+    // INTERACTIVE CISO PLAYBOOK
+    const cbs = document.querySelectorAll('.playbook-cb');
+    const readinessLabel = document.getElementById('readinessLabel');
+    const readinessBar = document.getElementById('readinessBar');
+    const resetBtn = document.getElementById('resetPlaybookBtn');
+
+    function updateReadiness() {
+      const total = cbs.length;
+      const done = Array.from(cbs).filter(c => c.checked).length;
+      const pct = Math.round((done / total) * 100);
+      readinessLabel.textContent = `${pct}% (${done}/${total})`;
+      readinessBar.style.width = `${pct}%`;
+    }
+    cbs.forEach(cb => cb.addEventListener('change', updateReadiness));
+    resetBtn.addEventListener('click', () => {
+      cbs.forEach(cb => cb.checked = false);
+      updateReadiness();
+    });
+  </script>
+</body>
+</html>
